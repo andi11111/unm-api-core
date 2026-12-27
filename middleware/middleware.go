@@ -145,7 +145,7 @@ func (rl *RateLimiter) Tambah(kunci string, jendela time.Duration) int {
 	return h.jumlah
 }
 
-// Bersihkan menghapus hitungan yang kedaluwarsa. Panggil berkala dari goroutine.
+// Bersihkan menghapus semua hitungan yang kedaluwarsa. Panggil berkala dari goroutine.
 func (rl *RateLimiter) Bersihkan() {
 	rl.mu.Lock()
 	defer rl.mu.Unlock()
@@ -154,6 +154,13 @@ func (rl *RateLimiter) Bersihkan() {
 			delete(rl.isi, k)
 		}
 	}
+}
+
+// HapusKunci menghapus hitungan untuk kunci tertentu (misalnya setelah login berhasil).
+func (rl *RateLimiter) HapusKunci(kunci string) {
+	rl.mu.Lock()
+	delete(rl.isi, kunci)
+	rl.mu.Unlock()
 }
 
 // --- helper internal ---
